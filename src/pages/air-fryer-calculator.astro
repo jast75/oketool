@@ -1,0 +1,320 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+
+const schemaData = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Air Fryer Calculator",
+    operatingSystem: "Web",
+    applicationCategory: "UtilitiesApplication",
+    description:
+        "Convert oven time and temperature to air fryer settings accurately with our free online calculator.",
+    offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+    },
+    featureList: [
+        "Oven to Air Fryer Conversion",
+        "Fahrenheit and Celsius support",
+        "Time reduction calculation",
+        "Temperature adjustment",
+    ],
+};
+---
+
+<MainLayout
+    title="Free Air Fryer Calculator - Convert Oven to Air Fryer"
+    description="Easily convert any oven recipe to air fryer settings. Use our free calculator to adjust temperature and cook time for perfect results every time."
+    schemaData={schemaData}
+>
+    <div class="calculator-container">
+        <div class="header">
+            <div class="header-icon">🍳</div>
+            <h1>Air Fryer Calculator</h1>
+            <p>Convert oven recipes instantly</p>
+        </div>
+
+        <div class="calculator-body">
+            <div class="input-group">
+                <label>Oven Temperature</label>
+                <div class="input-wrapper">
+                    <input
+                        type="number"
+                        id="ovenTemp"
+                        placeholder="e.g., 400"
+                    />
+                    <span class="unit" id="tempUnit">°F</span>
+                </div>
+                <div class="temp-toggle">
+                    <button id="btnFahrenheit" class="active">Fahrenheit</button
+                    >
+                    <button id="btnCelsius">Celsius</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Oven Cook Time</label>
+                <div class="input-wrapper">
+                    <input type="number" id="ovenTime" placeholder="e.g., 30" />
+                    <span class="unit">minutes</span>
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="results-title">🎯 Air Fryer Settings</div>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="label">Temperature</div>
+                        <div class="value" id="resultTemp">---</div>
+                        <div class="unit-label" id="resultTempUnit">°F</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">Cook Time</div>
+                        <div class="value" id="resultTime">---</div>
+                        <div class="unit-label">min</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="formula-note">
+                📐 Formula: Temperature -25°F (-15°C) | Time -20%
+            </div>
+
+            <div class="tips">
+                <div class="tips-title">💡 Quick Tips</div>
+                <ul>
+                    <li>Check food halfway through cooking</li>
+                    <li>Don't overcrowd the basket</li>
+                    <li>Shake or flip for even cooking</li>
+                    <li>Preheat for 2-3 minutes for best results</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/airfryer.js"></script>
+</MainLayout>
+
+<style>
+    /* Scoped CSS based on original provided CSS */
+
+    .calculator-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 420px;
+        width: 100%;
+        margin: 2rem auto;
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        padding: 30px;
+        text-align: center;
+        color: white;
+    }
+
+    .header-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .header p {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .calculator-body {
+        padding: 30px;
+    }
+
+    .input-group {
+        margin-bottom: 24px;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: border-color 0.3s ease;
+    }
+
+    .input-wrapper:focus-within {
+        border-color: #f5576c;
+    }
+
+    .input-wrapper input {
+        flex: 1;
+        border: none;
+        padding: 16px;
+        font-size: 18px;
+        outline: none;
+        width: 100%;
+        font-family: inherit;
+    }
+
+    .input-wrapper .unit {
+        padding: 16px;
+        background: #f8f9fa;
+        color: #666;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .temp-toggle {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .temp-toggle button {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #666;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .temp-toggle button.active {
+        border-color: #f5576c;
+        background: #fff0f3;
+        color: #f5576c;
+    }
+
+    .temp-toggle button:hover:not(.active) {
+        border-color: #ccc;
+    }
+
+    .results {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border-radius: 16px;
+        padding: 24px;
+        margin-top: 20px;
+        color: white;
+    }
+
+    .results-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.9;
+        margin-bottom: 16px;
+        text-align: center;
+    }
+
+    .results-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .result-item {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .result-item .label {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-bottom: 6px;
+        color: white;
+    }
+
+    .result-item .value {
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .result-item .unit-label {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .tips {
+        margin-top: 24px;
+        padding: 16px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+
+    .tips-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tips ul {
+        list-style: none;
+        font-size: 13px;
+        color: #666;
+        padding: 0;
+        margin: 0;
+    }
+
+    .tips li {
+        padding: 6px 0;
+        padding-left: 20px;
+        position: relative;
+    }
+
+    .tips li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #11998e;
+        font-weight: bold;
+    }
+
+    .formula-note {
+        text-align: center;
+        margin-top: 20px;
+        padding: 12px;
+        background: #fff3cd;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #856404;
+    }
+
+    @media (max-width: 480px) {
+        .header {
+            padding: 24px;
+        }
+
+        .calculator-body {
+            padding: 20px;
+        }
+
+        .result-item .value {
+            font-size: 24px;
+        }
+    }
+</style>

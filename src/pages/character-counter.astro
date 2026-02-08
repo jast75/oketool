@@ -1,0 +1,568 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Multi-Platform Character Counter",
+  operatingSystem: "Web",
+  applicationCategory: "UtilitiesApplication",
+  description:
+    "Calculate character and word counts for social media platforms like Twitter, LinkedIn, and Instagram instantly.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  featureList: [
+    "Real-time character counting",
+    "Word count",
+    "Reading time estimation",
+    "Platform-specific limits (Twitter, LinkedIn, Instagram, etc.)",
+  ],
+};
+---
+
+<MainLayout
+  title="Character Counter - Social Media Post Limit Checker"
+  description="Free online character counter for social media. Check character limits for Twitter, LinkedIn, Instagram, and more in real-time. Optimize your posts perfectly."
+  schemaData={schemaData}
+>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>📝 Multi-Platform Character Counter</h1>
+      <p>Write once, check limits for all social media platforms instantly</p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Input Section -->
+      <section class="input-section">
+        <div class="input-header">
+          <h2>Your Text</h2>
+          <div class="button-group">
+            <button class="btn btn-secondary" id="clearBtn"> 🗑️ Clear </button>
+            <button class="btn btn-primary" id="copyBtn"> 📋 Copy </button>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="textInput"
+            placeholder="Start typing or paste your content here...
+
+Example: Check how your post fits across Twitter, LinkedIn, Instagram, and more!"
+          ></textarea>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-item">
+            📊 Characters: <span id="charCount">0</span>
+          </div>
+          <div class="stat-item">
+            📝 Words: <span id="wordCount">0</span>
+          </div>
+          <div class="stat-item">
+            ⏱️ Read time: <span id="readTime">0 sec</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platforms Section -->
+      <section class="platforms-section">
+        <div class="platforms-header">
+          <h2>Platform Limits</h2>
+          <div class="legend">
+            <div class="legend-item">
+              <div class="legend-dot safe"></div>
+              Safe
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot warning"></div>
+              Warning
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot danger"></div>
+              Over
+            </div>
+          </div>
+        </div>
+
+        <div class="platforms-grid" id="platformsGrid">
+          <!-- Platform cards will be inserted by JavaScript -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>
+        Built with ❤️ for content creators | No data is stored or sent to any
+        server
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+  <script>
+    import { initCharCounter } from "../scripts/char-counter.js";
+    initCharCounter();
+  </script>
+</MainLayout>
+
+<style>
+  /* ========== CSS Variables ========== */
+  /* Scoped variables for this component */
+  .container {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #22c55e;
+    --warning: #eab308;
+    --danger: #ef4444;
+    --border: #475569;
+    --radius: 12px;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Since we reuse MainLayout, we should override some global styles strictly for this page's container if needed, 
+       but here we scope everything under 'container' or use component styles. 
+       Astro scopes styles by default so 'div' only targets divs in this file. 
+    */
+
+  .container {
+    /* Ensuring contrast since original design was dark mode */
+    background-color: #0f172a; /* Force dark bg for this tool area */
+    color: #f1f5f9;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+  }
+
+  /* ========== Header ========== */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .header h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Define vars again for this scope just in case, or use standard CSS Custom Props if global */
+  :root {
+    /* We can keep them local to the component using a class wrapper if we want, but simple vars work too */
+  }
+
+  .header p {
+    color: #94a3b8; /* --text-secondary */
+    font-size: 1.1rem;
+  }
+
+  /* ========== Main Layout ========== */
+  .main-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .main-content {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ========== Textarea Section ========== */
+  .input-section {
+    background: #1e293b; /* --bg-secondary */
+    border-radius: 12px; /* --radius */
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); /* --shadow */
+  }
+
+  .input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .input-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9; /* --text-primary */
+  }
+
+  .button-group {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-primary {
+    background: #3b82f6; /* --accent */
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #2563eb; /* --accent-hover */
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: #334155; /* --bg-card */
+    color: #f1f5f9; /* --text-primary */
+    border: 1px solid #475569; /* --border */
+  }
+
+  .btn-secondary:hover {
+    background: #475569; /* --border */
+  }
+
+  .textarea-wrapper {
+    position: relative;
+  }
+
+  #textInput {
+    width: 100%;
+    min-height: 300px;
+    padding: 1rem;
+    background: #0f172a; /* --bg-primary */
+    border: 2px solid #475569; /* --border */
+    border-radius: 8px;
+    color: #f1f5f9; /* --text-primary */
+    font-size: 1rem;
+    font-family: inherit;
+    line-height: 1.7;
+    resize: vertical;
+    transition: border-color 0.2s ease;
+  }
+
+  #textInput:focus {
+    outline: none;
+    border-color: #3b82f6; /* --accent */
+  }
+
+  #textInput::placeholder {
+    color: #64748b; /* --text-muted */
+  }
+
+  /* ========== Stats Bar ========== */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #475569; /* --border */
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: #94a3b8; /* --text-secondary */
+  }
+
+  .stat-item span {
+    color: #f1f5f9; /* --text-primary */
+    font-weight: 600;
+  }
+
+  /* ========== Platforms Section ========== */
+  .platforms-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .platforms-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .platforms-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #94a3b8; /* --text-secondary */
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .legend-dot.safe {
+    background: #22c55e;
+  } /* --success */
+  .legend-dot.warning {
+    background: #eab308;
+  } /* --warning */
+  .legend-dot.danger {
+    background: #ef4444;
+  } /* --danger */
+
+  /* ========== Platform Cards ========== */
+  .platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  /* Use 'is:global' for dynamically generated content classes or just normal global CSS 
+       But here, since we generate HTML in JS, these classes need to be global in the context of this component 
+       OR we use is:global for these specific classes.
+    */
+  :global(.platform-card) {
+    background: #1e293b; /* --bg-secondary */
+    border-radius: 12px; /* --radius */
+    padding: 1.25rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); /* --shadow */
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+    border: 1px solid transparent;
+    color: #f1f5f9;
+  }
+
+  :global(.platform-card:hover) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 12px -2px rgba(0, 0, 0, 0.4);
+  }
+
+  :global(.platform-card.safe) {
+    border-color: rgba(34, 197, 94, 0.3);
+  }
+  :global(.platform-card.warning) {
+    border-color: rgba(234, 179, 8, 0.3);
+  }
+  :global(.platform-card.danger) {
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  :global(.platform-header) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.platform-icon) {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+  }
+
+  :global(.platform-icon.twitter) {
+    background: linear-gradient(135deg, #1da1f2, #0d8ecf);
+  }
+  :global(.platform-icon.linkedin) {
+    background: linear-gradient(135deg, #0077b5, #005a8c);
+  }
+  :global(.platform-icon.instagram) {
+    background: linear-gradient(135deg, #e4405f, #c32aa3);
+  }
+  :global(.platform-icon.facebook) {
+    background: linear-gradient(135deg, #1877f2, #0d65d9);
+  }
+  :global(.platform-icon.tiktok) {
+    background: linear-gradient(135deg, #000000, #25f4ee);
+  }
+  :global(.platform-icon.youtube) {
+    background: linear-gradient(135deg, #ff0000, #cc0000);
+  }
+  :global(.platform-icon.pinterest) {
+    background: linear-gradient(135deg, #e60023, #bd001a);
+  }
+  :global(.platform-icon.threads) {
+    background: linear-gradient(135deg, #000000, #333333);
+  }
+
+  :global(.platform-name) {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  :global(.platform-type) {
+    font-size: 0.75rem;
+    color: #64748b; /* --text-muted */
+  }
+
+  :global(.count-display) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+  }
+
+  :global(.remaining) {
+    font-size: 1.75rem;
+    font-weight: 700;
+    transition: color 0.3s ease;
+  }
+
+  :global(.remaining.safe) {
+    color: #22c55e;
+  }
+  :global(.remaining.warning) {
+    color: #eab308;
+  }
+  :global(.remaining.danger) {
+    color: #ef4444;
+  }
+
+  :global(.limit) {
+    font-size: 0.875rem;
+    color: #64748b;
+  }
+
+  :global(.progress-container) {
+    height: 6px;
+    background: #0f172a; /* --bg-primary */
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  :global(.progress-bar) {
+    height: 100%;
+    border-radius: 3px;
+    transition:
+      width 0.3s ease,
+      background-color 0.3s ease;
+    width: 00%;
+  }
+
+  :global(.progress-bar.safe) {
+    background: #22c55e;
+  }
+  :global(.progress-bar.warning) {
+    background: #eab308;
+  }
+  :global(.progress-bar.danger) {
+    background: #ef4444;
+  }
+
+  :global(.status-message) {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  :global(.status-message.safe) {
+    color: #22c55e;
+  }
+  :global(.status-message.warning) {
+    color: #eab308;
+  }
+  :global(.status-message.danger) {
+    color: #ef4444;
+  }
+
+  /* ========== Toast Notification ========== */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #334155; /* --bg-card */
+    color: #f1f5f9;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.success {
+    border-left: 4px solid #22c55e;
+  }
+
+  /* ========== Footer ========== */
+  .footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #475569;
+    color: #64748b;
+    font-size: 0.875rem;
+  }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 600px) {
+    .container {
+      padding: 1rem;
+    }
+
+    .platforms-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .legend {
+      display: none;
+    }
+
+    .stats-bar {
+      justify-content: space-between;
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "@fontsource/inter";
+
+interface Props {
+    title: string;
+    description: string;
+    canonicalURL?: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImage?: string;
+    ogType?: string;
+    schemaData?: object;
+}
+
+const {
+    title,
+    description,
+    canonicalURL = Astro.url.href,
+    ogTitle = title,
+    ogDescription = description,
+    ogImage = "/og-image.png", // Placeholder
+    ogType = "website",
+    schemaData,
+} = Astro.props;
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+
+        <!-- Primary Meta Tags -->
+        <title>{title}</title>
+        <meta name="title" content={title} />
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonicalURL} />
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content={ogType} />
+        <meta property="og:url" content={Astro.url} />
+        <meta property="og:title" content={ogTitle} />
+        <meta property="og:description" content={ogDescription} />
+        <meta property="og:image" content={new URL(ogImage, Astro.url)} />
+
+        <!-- Twitter -->
+        <meta property="twitter:card" content="summary_large_image" />
+        <meta property="twitter:url" content={Astro.url} />
+        <meta property="twitter:title" content={ogTitle} />
+        <meta property="twitter:description" content={ogDescription} />
+        <meta property="twitter:image" content={new URL(ogImage, Astro.url)} />
+
+        <!-- Schema.org JSON-LD -->
+        {
+            schemaData && (
+                <script
+                    type="application/ld+json"
+                    set:html={JSON.stringify(schemaData)}
+                />
+            )
+        }
+
+        <style is:global>
+            :root {
+                --primary: #0f172a;
+                --primary-foreground: #f8fafc;
+                --accent: #3b82f6;
+                --background: #ffffff;
+                --foreground: #020617;
+                --muted: #64748b;
+                --border: #e2e8f0;
+            }
+
+            html {
+                font-family: "Inter", system-ui, sans-serif;
+                background-color: var(--background);
+                color: var(--foreground);
+                scroll-behavior: smooth;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+            }
+
+            main {
+                flex: 1;
+                width: 100%;
+                max-width: 1024px;
+                margin: 0 auto;
+                padding: 2rem 1rem;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 1rem;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                color: var(--primary);
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            a {
+                color: var(--accent);
+                text-decoration: none;
+                transition: opacity 0.2s;
+            }
+
+            a:hover {
+                opacity: 0.8;
+            }
+        </style>
+    </head>
+    <body>
+        <Header />
+        <main>
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oketool.pages.dev/sitemap-index.xml
